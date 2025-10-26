@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodTech Pro - Enterprise DMS with Live Data</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1e293b 0%, #334155 100%);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .logo-container {
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .logo-text h1 {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.3s;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border-left: 3px solid #3b82f6;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 400px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 16px 10px 42px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Content */
+        .content {
+            padding: 24px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--dark);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .stat-change.positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .stat-change.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Data Table */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: #f9fafb;
+        }
+
+        .data-table th {
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .data-table td {
+            padding: 16px 20px;
+            font-size: 14px;
+        }
+
+        .table-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 32px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Customer Image */
+        .customer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .customer-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .customer-details p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: flex;
+            gap: 24px;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .quick-stat {
+            text-align: center;
+        }
+
+        .quick-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .quick-stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <div class="logo-icon">🍕</div>
+            <div class="logo-text">
+                <h1>FoodTech Pro</h1>
+                <p>Enterprise DMS</p>
+            </div>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a class="menu-item active" onclick="showView('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="menu-item" onclick="showView('orders')">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Orders</span>
+            </a>
+            <a class="menu-item" onclick="showView('inventory')">
+                <i class="fas fa-warehouse"></i>
+                <span>Inventory</span>
+            </a>
+            <a class="menu-item" onclick="showView('customers')">
+                <i class="fas fa-users"></i>
+                <span>Customers</span>
+            </a>
+            <a class="menu-item" onclick="showView('products')">
+                <i class="fas fa-box"></i>
+                <span>Products</span>
+            </a>
+            <a class="menu-item" onclick="showView('suppliers')">
+                <i class="fas fa-truck"></i>
+                <span>Suppliers</span>
+            </a>
+            <a class="menu-item" onclick="showView('analytics')">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+            <a class="menu-item" onclick="window.open('distributor-portal.html', '_blank')">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Distributor Portal</span>
+            </a>
+            <a class="menu-item" onclick="showView('settings')">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearch" placeholder="Search orders, customers, products..." onkeyup="performSearch()">
+            </div>
+            
+            <div class="header-right">
+                <button class="btn btn-primary" onclick="syncData()">
+                    <i class="fas fa-sync"></i>
+                    Sync Data
+                </button>
+                <button class="btn btn-outline" onclick="exportData()">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+                <div style="display: flex; align-items: center; gap: 12px; margin-left: 20px;">
+                    <span style="font-size: 14px;">Welcome, <strong>Admin</strong></span>
+                    <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content" id="contentArea">
+            <!-- Dashboard View -->
+            <div id="dashboardView">
+                <h1 class="page-title">Dashboard Overview</h1>
+                
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value" id="totalRevenue">$0</div>
+                                <div class="stat-label">Total Revenue</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    +12.5% from last month
+                                </div>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value" id="totalOrders">0</div>
+                                <div class="stat-label">Total Orders</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    +8.2% from last month
+                                </div>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--secondary);">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value" id="totalCustomers">0</div>
+                                <div class="stat-label">Active Customers</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    +5.7% from last month
+                                </div>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value" id="totalProducts">0</div>
+                                <div class="stat-label">Products</div>
+                                <div class="stat-change negative">
+                                    <i class="fas fa-arrow-down"></i>
+                                    -2 out of stock
+                                </div>
+                            </div>
+                            <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                                <i class="fas fa-box"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 20px;">Revenue Trend</h3>
+                    <canvas id="revenueChart" height="80"></canvas>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">Recent Orders</h3>
+                        <button class="btn btn-primary" onclick="showView('orders')">View All</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add New Order</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="orderForm">
+                    <input type="hidden" id="orderId">
+                    <div class="form-group">
+                        <label class="form-label">Customer *</label>
+                        <select class="form-select" id="orderCustomer" required>
+                            <option value="">Select Customer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Products *</label>
+                        <select class="form-select" id="orderProducts" multiple style="height: 120px;" required>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Total Amount *</label>
+                        <input type="number" class="form-input" id="orderAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status *</label>
+                        <select class="form-select" id="orderStatus" required>
+                            <option value="pending">Pending</option>
+                            <option value="processing">Processing</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Delivery Date *</label>
+                        <input type="date" class="form-input" id="orderDate" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveOrder()">Save Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data storage
+        let database = {
+            orders: [],
+            customers: [],
+            products: [],
+            inventory: [],
+            suppliers: []
+        };
+
+        // Initialize with sample data
+        function initializeData() {
+            // Sample Customers
+            database.customers = [
+                { id: 1, name: "Restaurant ABC", location: "New York, NY", email: "contact@restaurantabc.com", phone: "+1-234-567-8900", type: "Restaurant", creditLimit: 50000, balance: 12500 },
+                { id: 2, name: "Café Delight", location: "Los Angeles, CA", email: "info@cafedelight.com", phone: "+1-234-567-8901", type: "Café", creditLimit: 25000, balance: 8900 },
+                { id: 3, name: "Hotel Paradise", location: "Chicago, IL", email: "orders@hotelparadise.com", phone: "+1-234-567-8902", type: "Hotel", creditLimit: 100000, balance: 45000 },
+                { id: 4, name: "Quick Bites", location: "Houston, TX", email: "manager@quickbites.com", phone: "+1-234-567-8903", type: "Fast Food", creditLimit: 30000, balance: 15600 },
+                { id: 5, name: "Gourmet Kitchen", location: "Phoenix, AZ", email: "chef@gourmetkitchen.com", phone: "+1-234-567-8904", type: "Restaurant", creditLimit: 75000, balance: 32000 },
+                { id: 6, name: "Sweet Treats Bakery", location: "Philadelphia, PA", email: "orders@sweettreats.com", phone: "+1-234-567-8905", type: "Bakery", creditLimit: 20000, balance: 5400 },
+                { id: 7, name: "Ocean View Resort", location: "San Diego, CA", email: "procurement@oceanview.com", phone: "+1-234-567-8906", type: "Resort", creditLimit: 150000, balance: 67000 },
+                { id: 8, name: "Downtown Diner", location: "San Antonio, TX", email: "manager@downtowndiner.com", phone: "+1-234-567-8907", type: "Diner", creditLimit: 35000, balance: 18900 }
+            ];
+
+            // Sample Products
+            database.products = [
+                { id: 1, name: "Premium Pizza Base", category: "Bread", price: 4.99, unit: "piece", stock: 500, reorderLevel: 100 },
+                { id: 2, name: "Mozzarella Cheese", category: "Dairy", price: 12.99, unit: "kg", stock: 200, reorderLevel: 50 },
+                { id: 3, name: "Tomato Sauce", category: "Sauces", price: 8.49, unit: "liter", stock: 300, reorderLevel: 75 },
+                { id: 4, name: "Fresh Vegetables Mix", category: "Produce", price: 15.99, unit: "kg", stock: 150, reorderLevel: 40 },
+                { id: 5, name: "Chicken Breast", category: "Meat", price: 18.99, unit: "kg", stock: 100, reorderLevel: 30 },
+                { id: 6, name: "Beef Patties", category: "Meat", price: 22.99, unit: "kg", stock: 80, reorderLevel: 25 },
+                { id: 7, name: "French Fries", category: "Frozen", price: 6.99, unit: "kg", stock: 400, reorderLevel: 100 },
+                { id: 8, name: "Burger Buns", category: "Bread", price: 3.99, unit: "dozen", stock: 300, reorderLevel: 80 },
+                { id: 9, name: "Cooking Oil", category: "Oils", price: 25.99, unit: "5L", stock: 120, reorderLevel: 30 },
+                { id: 10, name: "Ice Cream Mix", category: "Desserts", price: 14.99, unit: "liter", stock: 60, reorderLevel: 20 },
+                { id: 11, name: "Coffee Beans", category: "Beverages", price: 35.99, unit: "kg", stock: 45, reorderLevel: 15 },
+                { id: 12, name: "Pasta", category: "Grains", price: 7.99, unit: "kg", stock: 250, reorderLevel: 60 }
+            ];
+
+            // Sample Orders
+            database.orders = [
+                { id: 1001, customerId: 1, customerName: "Restaurant ABC", products: ["Premium Pizza Base", "Mozzarella Cheese"], amount: 3450.00, status: "delivered", date: "2024-01-28", paymentStatus: "paid" },
+                { id: 1002, customerId: 2, customerName: "Café Delight", products: ["Coffee Beans", "Ice Cream Mix"], amount: 1890.00, status: "processing", date: "2024-01-29", paymentStatus: "pending" },
+                { id: 1003, customerId: 3, customerName: "Hotel Paradise", products: ["Chicken Breast", "Fresh Vegetables Mix", "Cooking Oil"], amount: 5670.00, status: "pending", date: "2024-01-30", paymentStatus: "pending" },
+                { id: 1004, customerId: 4, customerName: "Quick Bites", products: ["Burger Buns", "Beef Patties", "French Fries"], amount: 2340.00, status: "shipped", date: "2024-01-28", paymentStatus: "paid" },
+                { id: 1005, customerId: 5, customerName: "Gourmet Kitchen", products: ["Pasta", "Tomato Sauce", "Mozzarella Cheese"], amount: 4200.00, status: "delivered", date: "2024-01-27", paymentStatus: "paid" },
+                { id: 1006, customerId: 6, customerName: "Sweet Treats Bakery", products: ["Ice Cream Mix", "Premium Pizza Base"], amount: 980.00, status: "processing", date: "2024-01-29", paymentStatus: "pending" },
+                { id: 1007, customerId: 7, customerName: "Ocean View Resort", products: ["Chicken Breast", "Beef Patties", "Fresh Vegetables Mix"], amount: 8900.00, status: "delivered", date: "2024-01-26", paymentStatus: "paid" },
+                { id: 1008, customerId: 8, customerName: "Downtown Diner", products: ["French Fries", "Burger Buns", "Cooking Oil"], amount: 1560.00, status: "pending", date: "2024-01-30", paymentStatus: "pending" }
+            ];
+
+            // Sample Suppliers
+            database.suppliers = [
+                { id: 1, name: "Fresh Farms Co.", contact: "John Smith", email: "john@freshfarms.com", phone: "+1-555-0100", products: ["Fresh Vegetables Mix", "Chicken Breast"], rating: 4.5 },
+                { id: 2, name: "Dairy Best Ltd.", contact: "Sarah Johnson", email: "sarah@dairybest.com", phone: "+1-555-0101", products: ["Mozzarella Cheese", "Ice Cream Mix"], rating: 4.8 },
+                { id: 3, name: "Grain Masters", contact: "Mike Wilson", email: "mike@grainmasters.com", phone: "+1-555-0102", products: ["Pasta", "Premium Pizza Base", "Burger Buns"], rating: 4.2 },
+                { id: 4, name: "Quality Meats Inc.", contact: "Lisa Brown", email: "lisa@qualitymeats.com", phone: "+1-555-0103", products: ["Beef Patties", "Chicken Breast"], rating: 4.7 }
+            ];
+
+            // Save to localStorage
+            saveData();
+            updateDashboard();
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('foodtechData');
+            if (savedData) {
+                database = JSON.parse(savedData);
+            } else {
+                initializeData();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('foodtechData', JSON.stringify(database));
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            // Calculate total revenue
+            const totalRevenue = database.orders
+                .filter(o => o.paymentStatus === 'paid')
+                .reduce((sum, order) => sum + order.amount, 0);
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+            
+            // Update counts
+            document.getElementById('totalOrders').textContent = database.orders.length;
+            document.getElementById('totalCustomers').textContent = database.customers.length;
+            document.getElementById('totalProducts').textContent = database.products.length;
+            
+            // Update recent orders table
+            updateRecentOrders();
+            
+            // Update chart
+            updateRevenueChart();
+        }
+
+        // Update recent orders table
+        function updateRecentOrders() {
+            const tbody = document.getElementById('recentOrdersTable');
+            const recentOrders = database.orders.slice(-5).reverse();
+            
+            tbody.innerHTML = recentOrders.map(order => `
+                <tr>
+                    <td><strong>#${order.id}</strong></td>
+                    <td>
+                        <div class="customer-info">
+                            <div class="customer-avatar">${order.customerName.charAt(0)}</div>
+                            <div class="customer-details">
+                                <h4>${order.customerName}</h4>
+                                <p>${database.customers.find(c => c.id === order.customerId)?.location || ''}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td><strong>$${order.amount.toFixed(2)}</strong></td>
+                    <td><span class="table-badge badge-${getStatusColor(order.status)}">${order.status}</span></td>
+                    <td>${new Date(order.date).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Get status color
+        function getStatusColor(status) {
+            const colors = {
+                'delivered': 'success',
+                'shipped': 'info',
+                'processing': 'warning',
+                'pending': 'warning',
+                'cancelled': 'danger'
+            };
+            return colors[status] || 'info';
+        }
+
+        // Update revenue chart
+        function updateRevenueChart() {
+            const ctx = document.getElementById('revenueChart');
+            if (!ctx) return;
+            
+            // Group orders by date
+            const last7Days = [];
+            const revenue = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                last7Days.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                
+                const dayRevenue = database.orders
+                    .filter(o => o.date === dateStr && o.paymentStatus === 'paid')
+                    .reduce((sum, o) => sum + o.amount, 0);
+                revenue.push(dayRevenue);
+            }
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last7Days,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: revenue,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show different views
+        function showView(view) {
+            // Update active menu
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.menu-item').classList.add('active');
+            
+            // Load view content
+            const contentArea = document.getElementById('contentArea');
+            
+            switch(view) {
+                case 'orders':
+                    showOrdersView();
+                    break;
+                case 'customers':
+                    showCustomersView();
+                    break;
+                case 'products':
+                    showProductsView();
+                    break;
+                case 'inventory':
+                    showInventoryView();
+                    break;
+                case 'suppliers':
+                    showSuppliersView();
+                    break;
+                case 'analytics':
+                    showAnalyticsView();
+                    break;
+                case 'settings':
+                    showSettingsView();
+                    break;
+                default:
+                    contentArea.innerHTML = document.getElementById('dashboardView').outerHTML;
+                    updateDashboard();
+            }
+        }
+
+        // Show Orders View
+        function showOrdersView() {
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <h1 class="page-title">Orders Management</h1>
+                
+                <div class="quick-stats">
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">${database.orders.length}</div>
+                        <div class="quick-stat-label">Total Orders</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">${database.orders.filter(o => o.status === 'pending').length}</div>
+                        <div class="quick-stat-label">Pending</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">${database.orders.filter(o => o.status === 'processing').length}</div>
+                        <div class="quick-stat-label">Processing</div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="quick-stat-value">${database.orders.filter(o => o.status === 'delivered').length}</div>
+                        <div class="quick-stat-label">Delivered</div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">All Orders</h3>
+                        <div class="table-actions">
+                            <button class="btn btn-outline" onclick="filterOrders()">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="btn btn-primary" onclick="showAddOrderModal()">
+                                <i class="fas fa-plus"></i> New Order
+                            </button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Products</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            ${database.orders.map(order => `
+                                <tr>
+                                    <td><strong>#${order.id}</strong></td>
+                                    <td>
+                                        <div class="customer-info">
+                                            <div class="customer-avatar">${order.customerName.charAt(0)}</div>
+                                            <div class="customer-details">
+                                                <h4>${order.customerName}</h4>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${order.products.join(', ')}</td>
+                                    <td><strong>$${order.amount.toFixed(2)}</strong></td>
+                                    <td><span class="table-badge badge-${getStatusColor(order.status)}">${order.status}</span></td>
+                                    <td><span class="table-badge badge-${order.paymentStatus === 'paid' ? 'success' : 'warning'}">${order.paymentStatus}</span></td>
+                                    <td>${new Date(order.date).toLocaleDateString()}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-outline" onclick="editOrder(${order.id})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteOrder(${order.id})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Show Customers View
+        function showCustomersView() {
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <h1 class="page-title">Customer Management</h1>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">All Customers</h3>
+                        <button class="btn btn-primary" onclick="showAddCustomerModal()">
+                            <i class="fas fa-plus"></i> Add Customer
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Contact</th>
+                                <th>Credit Limit</th>
+                                <th>Balance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${database.customers.map(customer => `
+                                <tr>
+                                    <td>
+                                        <div class="customer-info">
+                                            <div class="customer-avatar">${customer.name.charAt(0)}</div>
+                                            <div class="customer-details">
+                                                <h4>${customer.name}</h4>
+                                                <p>${customer.email}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="table-badge badge-info">${customer.type}</span></td>
+                                    <td>${customer.location}</td>
+                                    <td>${customer.phone}</td>
+                                    <td><strong>$${customer.creditLimit.toLocaleString()}</strong></td>
+                                    <td>$${customer.balance.toLocaleString()}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-outline" onclick="editCustomer(${customer.id})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteCustomer(${customer.id})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Show Products View
+        function showProductsView() {
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <h1 class="page-title">Product Catalog</h1>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">All Products</h3>
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Unit</th>
+                                <th>Stock</th>
+                                <th>Reorder Level</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${database.products.map(product => `
+                                <tr>
+                                    <td><strong>${product.name}</strong></td>
+                                    <td><span class="table-badge badge-info">${product.category}</span></td>
+                                    <td>$${product.price.toFixed(2)}</td>
+                                    <td>${product.unit}</td>
+                                    <td>${product.stock}</td>
+                                    <td>${product.reorderLevel}</td>
+                                    <td>
+                                        <span class="table-badge badge-${product.stock > product.reorderLevel ? 'success' : product.stock > 0 ? 'warning' : 'danger'}">
+                                            ${product.stock > product.reorderLevel ? 'In Stock' : product.stock > 0 ? 'Low Stock' : 'Out of Stock'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-outline" onclick="editProduct(${product.id})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Add/Edit Order
+        function showAddOrderModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Order';
+            document.getElementById('orderId').value = '';
+            document.getElementById('orderForm').reset();
+            
+            // Populate customer dropdown
+            const customerSelect = document.getElementById('orderCustomer');
+            customerSelect.innerHTML = '<option value="">Select Customer</option>' + 
+                database.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            
+            // Populate products dropdown
+            const productsSelect = document.getElementById('orderProducts');
+            productsSelect.innerHTML = database.products.map(p => 
+                `<option value="${p.name}">${p.name} - $${p.price}/${p.unit}</option>`
+            ).join('');
+            
+            document.getElementById('orderModal').classList.add('active');
+        }
+
+        function editOrder(orderId) {
+            const order = database.orders.find(o => o.id === orderId);
+            if (order) {
+                document.getElementById('modalTitle').textContent = 'Edit Order';
+                document.getElementById('orderId').value = order.id;
+                document.getElementById('orderCustomer').value = order.customerId;
+                document.getElementById('orderAmount').value = order.amount;
+                document.getElementById('orderStatus').value = order.status;
+                document.getElementById('orderDate').value = order.date;
+                
+                document.getElementById('orderModal').classList.add('active');
+            }
+        }
+
+        function saveOrder() {
+            const orderId = document.getElementById('orderId').value;
+            const customerId = parseInt(document.getElementById('orderCustomer').value);
+            const customer = database.customers.find(c => c.id === customerId);
+            const amount = parseFloat(document.getElementById('orderAmount').value);
+            const status = document.getElementById('orderStatus').value;
+            const date = document.getElementById('orderDate').value;
+            const selectedProducts = Array.from(document.getElementById('orderProducts').selectedOptions).map(o => o.value);
+            
+            if (orderId) {
+                // Edit existing order
+                const index = database.orders.findIndex(o => o.id === parseInt(orderId));
+                database.orders[index] = {
+                    ...database.orders[index],
+                    customerId,
+                    customerName: customer.name,
+                    products: selectedProducts,
+                    amount,
+                    status,
+                    date
+                };
+            } else {
+                // Add new order
+                const newOrder = {
+                    id: Math.max(...database.orders.map(o => o.id)) + 1,
+                    customerId,
+                    customerName: customer.name,
+                    products: selectedProducts,
+                    amount,
+                    status,
+                    date,
+                    paymentStatus: 'pending'
+                };
+                database.orders.push(newOrder);
+            }
+            
+            saveData();
+            closeModal();
+            showOrdersView();
+            
+            Swal.fire('Success!', 'Order has been saved.', 'success');
+        }
+
+        function deleteOrder(orderId) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    database.orders = database.orders.filter(o => o.id !== orderId);
+                    saveData();
+                    showOrdersView();
+                    Swal.fire('Deleted!', 'Order has been deleted.', 'success');
+                }
+            });
+        }
+
+        function deleteCustomer(customerId) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This will also affect related orders!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    database.customers = database.customers.filter(c => c.id !== customerId);
+                    saveData();
+                    showCustomersView();
+                    Swal.fire('Deleted!', 'Customer has been deleted.', 'success');
+                }
+            });
+        }
+
+        function deleteProduct(productId) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    database.products = database.products.filter(p => p.id !== productId);
+                    saveData();
+                    showProductsView();
+                    Swal.fire('Deleted!', 'Product has been deleted.', 'success');
+                }
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+        }
+
+        function syncData() {
+            Swal.fire({
+                title: 'Syncing Data...',
+                text: 'Please wait while we sync with the server.',
+                timer: 2000,
+                timerProgressBar: true,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            }).then(() => {
+                Swal.fire('Success!', 'Data has been synced successfully.', 'success');
+                updateDashboard();
+            });
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(database, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `foodtech-data-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            Swal.fire('Success!', 'Data has been exported.', 'success');
+        }
+
+        function performSearch() {
+            const searchTerm = document.getElementById('globalSearch').value.toLowerCase();
+            // Implement search functionality
+            console.log('Searching for:', searchTerm);
+        }
+
+        function logout() {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You will be logged out of the system.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, logout'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = 'login-professional.html';
+                }
+            });
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodTech - Distributor Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #3b82f6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 20px;
+            color: var(--dark);
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-link {
+            color: #6b7280;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .distributor-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .distributor-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            color: #6b7280;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .trend-positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary);
+        }
+
+        .trend-negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: #f9fafb;
+        }
+
+        .data-table th {
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .data-table td {
+            padding: 16px 20px;
+            font-size: 14px;
+        }
+
+        .table-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+
+        /* Quick Actions */
+        .quick-actions-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .quick-actions-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .quick-action-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-action-item:hover {
+            background: var(--light);
+            border-color: var(--primary);
+        }
+
+        .quick-action-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        /* Commission Section */
+        .commission-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            padding: 24px;
+            color: white;
+            margin-bottom: 32px;
+        }
+
+        .commission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .commission-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .commission-amount {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .commission-period {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Performance Chart */
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 32px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Customer List */
+        .customer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .customer-item:last-child {
+            border-bottom: none;
+        }
+
+        .customer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .customer-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .customer-details p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .customer-orders {
+            text-align: right;
+        }
+
+        .customer-orders-count {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .customer-orders-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🚚</div>
+                <div class="logo-text">
+                    <h1>FoodTech Partner</h1>
+                    <p>Distributor Portal</p>
+                </div>
+            </div>
+            
+            <nav class="header-nav">
+                <a class="nav-link active" onclick="showSection('dashboard')">Dashboard</a>
+                <a class="nav-link" onclick="showSection('orders')">My Orders</a>
+                <a class="nav-link" onclick="showSection('customers')">My Customers</a>
+                <a class="nav-link" onclick="showSection('products')">Product Catalog</a>
+                <a class="nav-link" onclick="showSection('commission')">Commission</a>
+                <a class="nav-link" onclick="showSection('support')">Support</a>
+            </nav>
+            
+            <div class="header-actions">
+                <div class="distributor-info">
+                    <div class="distributor-avatar">JD</div>
+                    <div>
+                        <div style="font-size: 14px; font-weight: 600;">John Distributor</div>
+                        <div style="font-size: 12px; color: #6b7280;">ID: DST-2024-001</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container" id="mainContainer">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-header">
+                <div>
+                    <h1 class="welcome-title">Welcome back, John!</h1>
+                    <p class="welcome-subtitle">Your performance is up 15% this month. Keep up the great work!</p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-outline" onclick="syncWithMainSystem()">
+                        <i class="fas fa-sync"></i>
+                        Sync with Main System
+                    </button>
+                    <button class="btn btn-primary" onclick="showCreateOrderModal()">
+                        <i class="fas fa-plus"></i>
+                        Create Order
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--primary);">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-value" id="monthSales">$45,890</div>
+                <div class="stat-label">Monthly Sales</div>
+                <div class="stat-trend trend-positive">
+                    <i class="fas fa-arrow-up"></i>
+                    +15% from last month
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--secondary);">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-value" id="totalOrders">127</div>
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-trend trend-positive">
+                    <i class="fas fa-arrow-up"></i>
+                    +12 this week
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value" id="activeCustomers">38</div>
+                <div class="stat-label">Active Customers</div>
+                <div class="stat-trend trend-positive">
+                    <i class="fas fa-arrow-up"></i>
+                    +3 new this month
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-value">92%</div>
+                <div class="stat-label">Performance Score</div>
+                <div class="stat-trend trend-positive">
+                    <i class="fas fa-arrow-up"></i>
+                    Excellent rating
+                </div>
+            </div>
+        </div>
+
+        <!-- Commission Card -->
+        <div class="commission-card">
+            <div class="commission-header">
+                <div>
+                    <div class="commission-title">Your Commission</div>
+                    <div class="commission-amount">$4,589.00</div>
+                    <div class="commission-period">For January 2024 (10% commission rate)</div>
+                </div>
+                <button class="btn" style="background: white; color: var(--primary);" onclick="showCommissionDetails()">
+                    View Details
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Recent Orders -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h3 class="table-title">Recent Orders</h3>
+                    <button class="btn btn-primary" onclick="showSection('orders')">View All</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Commission</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentOrdersTable">
+                        <tr>
+                            <td><strong>#1127</strong></td>
+                            <td>Restaurant ABC</td>
+                            <td>$3,450</td>
+                            <td><span class="table-badge badge-success">Delivered</span></td>
+                            <td><strong>$345</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>#1126</strong></td>
+                            <td>Café Delight</td>
+                            <td>$1,890</td>
+                            <td><span class="table-badge badge-warning">Processing</span></td>
+                            <td><strong>$189</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>#1125</strong></td>
+                            <td>Quick Bites</td>
+                            <td>$2,340</td>
+                            <td><span class="table-badge badge-info">Shipped</span></td>
+                            <td><strong>$234</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>#1124</strong></td>
+                            <td>Hotel Paradise</td>
+                            <td>$5,670</td>
+                            <td><span class="table-badge badge-success">Delivered</span></td>
+                            <td><strong>$567</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Quick Actions -->
+            <div>
+                <div class="quick-actions-card">
+                    <h3 class="quick-actions-title">Quick Actions</h3>
+                    
+                    <div class="quick-action-item" onclick="showCreateOrderModal()">
+                        <div class="quick-action-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--primary);">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Create New Order</div>
+                            <div style="font-size: 12px; color: #6b7280;">Add order for your customer</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-action-item" onclick="showAddCustomerModal()">
+                        <div class="quick-action-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--secondary);">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Add Customer</div>
+                            <div style="font-size: 12px; color: #6b7280;">Register new customer</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-action-item" onclick="showProductCatalog()">
+                        <div class="quick-action-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">View Catalog</div>
+                            <div style="font-size: 12px; color: #6b7280;">Browse all products</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-action-item" onclick="downloadReport()">
+                        <div class="quick-action-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Download Report</div>
+                            <div style="font-size: 12px; color: #6b7280;">Get monthly statement</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Customers -->
+                <div class="quick-actions-card" style="margin-top: 24px;">
+                    <h3 class="quick-actions-title">Top Customers</h3>
+                    
+                    <div class="customer-item">
+                        <div class="customer-info">
+                            <div class="customer-avatar">R</div>
+                            <div class="customer-details">
+                                <h4>Restaurant ABC</h4>
+                                <p>New York, NY</p>
+                            </div>
+                        </div>
+                        <div class="customer-orders">
+                            <div class="customer-orders-count">24</div>
+                            <div class="customer-orders-label">orders</div>
+                        </div>
+                    </div>
+
+                    <div class="customer-item">
+                        <div class="customer-info">
+                            <div class="customer-avatar">H</div>
+                            <div class="customer-details">
+                                <h4>Hotel Paradise</h4>
+                                <p>Chicago, IL</p>
+                            </div>
+                        </div>
+                        <div class="customer-orders">
+                            <div class="customer-orders-count">18</div>
+                            <div class="customer-orders-label">orders</div>
+                        </div>
+                    </div>
+
+                    <div class="customer-item">
+                        <div class="customer-info">
+                            <div class="customer-avatar">C</div>
+                            <div class="customer-details">
+                                <h4>Café Delight</h4>
+                                <p>Los Angeles, CA</p>
+                            </div>
+                        </div>
+                        <div class="customer-orders">
+                            <div class="customer-orders-count">15</div>
+                            <div class="customer-orders-label">orders</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Chart -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3 class="chart-title">Sales Performance</h3>
+                <select class="form-select" style="width: 150px;">
+                    <option>Last 7 Days</option>
+                    <option>Last 30 Days</option>
+                    <option>Last 3 Months</option>
+                </select>
+            </div>
+            <canvas id="performanceChart" height="80"></canvas>
+        </div>
+    </div>
+
+    <!-- Create Order Modal -->
+    <div class="modal" id="createOrderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Order</h3>
+                <button class="modal-close" onclick="closeModal('createOrderModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group">
+                        <label class="form-label">Customer *</label>
+                        <select class="form-select" id="customerSelect">
+                            <option value="">Select Customer</option>
+                            <option value="1">Restaurant ABC - New York</option>
+                            <option value="2">Café Delight - Los Angeles</option>
+                            <option value="3">Hotel Paradise - Chicago</option>
+                            <option value="4">Quick Bites - Houston</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Order Type *</label>
+                        <select class="form-select">
+                            <option>Regular Delivery</option>
+                            <option>Express Delivery</option>
+                            <option>Scheduled Delivery</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Products *</label>
+                        <div style="border: 1px solid var(--border); border-radius: 8px; padding: 12px; max-height: 200px; overflow-y: auto;">
+                            <label style="display: block; margin-bottom: 8px;">
+                                <input type="checkbox"> Premium Pizza Base - $4.99/piece
+                            </label>
+                            <label style="display: block; margin-bottom: 8px;">
+                                <input type="checkbox"> Mozzarella Cheese - $12.99/kg
+                            </label>
+                            <label style="display: block; margin-bottom: 8px;">
+                                <input type="checkbox"> Tomato Sauce - $8.49/liter
+                            </label>
+                            <label style="display: block; margin-bottom: 8px;">
+                                <input type="checkbox"> Chicken Breast - $18.99/kg
+                            </label>
+                            <label style="display: block; margin-bottom: 8px;">
+                                <input type="checkbox"> French Fries - $6.99/kg
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Delivery Date *</label>
+                        <input type="date" class="form-input" id="deliveryDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Special Instructions</label>
+                        <textarea class="form-textarea" placeholder="Any special delivery or handling instructions..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('createOrderModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitOrder()">
+                    <i class="fas fa-check"></i>
+                    Submit Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize distributor data
+        let distributorData = {
+            info: {
+                id: 'DST-2024-001',
+                name: 'John Distributor',
+                region: 'Northeast',
+                commissionRate: 0.10
+            },
+            orders: [],
+            customers: [],
+            commission: {
+                total: 4589.00,
+                pending: 1234.00,
+                paid: 3355.00
+            }
+        };
+
+        // Load data from main system
+        function loadDistributorData() {
+            // Check if main system data exists
+            const mainSystemData = localStorage.getItem('foodtechData');
+            if (mainSystemData) {
+                const mainData = JSON.parse(mainSystemData);
+                // Filter orders for this distributor (simulate by taking some orders)
+                distributorData.orders = mainData.orders.slice(0, 5);
+                distributorData.customers = mainData.customers.slice(0, 4);
+            }
+            updateDashboard();
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            // Update stats
+            document.getElementById('monthSales').textContent = '$45,890';
+            document.getElementById('totalOrders').textContent = '127';
+            document.getElementById('activeCustomers').textContent = '38';
+            
+            // Initialize chart
+            initPerformanceChart();
+        }
+
+        // Initialize performance chart
+        function initPerformanceChart() {
+            const ctx = document.getElementById('performanceChart');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Sales',
+                        data: [4200, 5100, 3800, 6200, 7500, 8900, 9200],
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show create order modal
+        function showCreateOrderModal() {
+            document.getElementById('createOrderModal').classList.add('active');
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('deliveryDate').value = tomorrow.toISOString().split('T')[0];
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Submit order
+        function submitOrder() {
+            const customer = document.getElementById('customerSelect').value;
+            
+            if (!customer) {
+                Swal.fire('Error', 'Please select a customer', 'error');
+                return;
+            }
+            
+            // Simulate order submission
+            Swal.fire({
+                title: 'Processing Order...',
+                text: 'Sending order to main system',
+                timer: 2000,
+                timerProgressBar: true,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            }).then(() => {
+                closeModal('createOrderModal');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Order Submitted!',
+                    text: 'Order #1128 has been sent to the main system',
+                    footer: 'Commission: $234.50 (10%)'
+                });
+                
+                // Update the main system data if it exists
+                const mainSystemData = localStorage.getItem('foodtechData');
+                if (mainSystemData) {
+                    const mainData = JSON.parse(mainSystemData);
+                    // Add new order to main system
+                    const newOrder = {
+                        id: 1128,
+                        customerId: parseInt(customer),
+                        customerName: document.getElementById('customerSelect').options[document.getElementById('customerSelect').selectedIndex].text.split(' - ')[0],
+                        products: ['Selected Products'],
+                        amount: 2345.00,
+                        status: 'pending',
+                        date: document.getElementById('deliveryDate').value,
+                        paymentStatus: 'pending',
+                        distributorId: 'DST-2024-001'
+                    };
+                    mainData.orders.push(newOrder);
+                    localStorage.setItem('foodtechData', JSON.stringify(mainData));
+                }
+            });
+        }
+
+        // Sync with main system
+        function syncWithMainSystem() {
+            Swal.fire({
+                title: 'Syncing with Main System',
+                text: 'Updating orders, products, and commission data...',
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            }).then(() => {
+                loadDistributorData();
+                Swal.fire('Success!', 'Data synchronized successfully', 'success');
+            });
+        }
+
+        // Show commission details
+        function showCommissionDetails() {
+            Swal.fire({
+                title: 'Commission Breakdown',
+                html: `
+                    <div style="text-align: left;">
+                        <p><strong>Total Sales:</strong> $45,890.00</p>
+                        <p><strong>Commission Rate:</strong> 10%</p>
+                        <p><strong>Gross Commission:</strong> $4,589.00</p>
+                        <hr style="margin: 16px 0;">
+                        <p><strong>Paid:</strong> <span style="color: #10b981;">$3,355.00</span></p>
+                        <p><strong>Pending:</strong> <span style="color: #f59e0b;">$1,234.00</span></p>
+                        <hr style="margin: 16px 0;">
+                        <p><strong>Next Payment:</strong> February 5, 2024</p>
+                    </div>
+                `,
+                confirmButtonText: 'Download Statement',
+                showCancelButton: true,
+                cancelButtonText: 'Close'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    downloadReport();
+                }
+            });
+        }
+
+        // Download report
+        function downloadReport() {
+            Swal.fire({
+                title: 'Generating Report',
+                text: 'Preparing your monthly statement...',
+                timer: 2000,
+                timerProgressBar: true,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            }).then(() => {
+                // Create dummy data for download
+                const reportData = {
+                    distributor: distributorData.info,
+                    period: 'January 2024',
+                    sales: '$45,890.00',
+                    commission: '$4,589.00',
+                    orders: 127,
+                    customers: 38
+                };
+                
+                const dataStr = JSON.stringify(reportData, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `distributor-report-${new Date().toISOString().split('T')[0]}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                Swal.fire('Success!', 'Report downloaded successfully', 'success');
+            });
+        }
+
+        // Show different sections
+        function showSection(section) {
+            // Update active nav
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // In a real application, this would load different views
+            Swal.fire('Coming Soon', `The ${section} section is being developed`, 'info');
+        }
+
+        // Logout
+        function logout() {
+            Swal.fire({
+                title: 'Logout',
+                text: 'Are you sure you want to logout?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, logout'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = 'login-professional.html';
+                }
+            });
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDistributorData();
+        });
+    </script>
+</body>
+</html>
